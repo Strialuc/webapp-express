@@ -7,8 +7,8 @@ const port = process.env.PORT;
 //registro body parser per json
 app.use(express.json());
 
-//importo istanza rotte
-const rottePosts = require('./routes/posts');
+// //importo istanza rotte
+// const rottePosts = require('./routes/posts');
 
 // import del middelware di gestione errore interno 500
 const handleErrors = require("./middlewares/handleErrors");
@@ -31,7 +31,7 @@ app.get('/api', (req, res) => {
 // app.use('/posts', rottePosts)
 
 // registriamo middelware di gestione err 500
-app.use(errorsHandler);
+app.use(handleErrors);
 
 // registriamo middelware di gestione rotta inesistente
 app.use(notFound);
