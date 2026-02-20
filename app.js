@@ -4,6 +4,9 @@ const express = require("express");
 const app = express();
 const port = process.env.PORT;
 
+// import del router dei film
+const moviesRouter = require('./routers/moviesRouter');
+
 //registro body parser per json
 app.use(express.json());
 
@@ -27,8 +30,8 @@ app.get('/api', (req, res) => {
     res.send("<h1>Rotta home della nostra app di film</h1>")
 });
 
-// //istanza rotte posts
-// app.use('/posts', rottePosts)
+// rotte relative al router dei libri
+app.use('/api/movies', moviesRouter);
 
 // registriamo middelware di gestione err 500
 app.use(handleErrors);
