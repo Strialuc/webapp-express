@@ -9,7 +9,15 @@ function index(req, res) {
     // eseguiamo la query!
     connection.query(sql, (err, results) => {
         if (err) return res.status(500).json({ error: 'Database query failed' });
-        res.json(results);
+        // creo una copia dei risultati con modifica path imgs
+        const movies = results.map(movie => {
+            return {
+                ...movie,
+                image: req.imagePath + movie.image
+            }
+        })
+
+        res.json(movies);
     });
 
 }
@@ -30,7 +38,11 @@ function show(req, res) {
         if (movieResults.length === 0) return res.status(404).json({ error: 'Movies not found' });
 
         // salviamo il risultato in una cost
-        const movies = movieResults[0];
+        const movie = movieResults[0];
+
+        // aggiungo path img dal middleware
+        movie.image = req.imagePath + movie.image;
+
 
         // chiamata a DB secondaria per recupero reviews del libro
         connection.query(reviewsSql, [id], (err, reviewsResults) => {
@@ -40,12 +52,33 @@ function show(req, res) {
             const reviewsArr = reviewsResults;
 
             // aggiungiamo a oggetto movies la prop per le reviews
-            movies.reviews = reviewsArr;
+            movie.reviews = reviewsArr;
 
             // ritorniamo il json del libro
-            res.json(movies);
+            res.json(movie);
         });
     });
 }
 
-module.exports = { index, show }
+// funzione per lo store della review
+function storeReview(req, res) {
+
+    // recuperiamo id da param dinamico
+    const { id } = req.params;
+
+    // recuperiamo le info dal body della req
+    const { name, vote, text } = req.body;
+
+    // settiamo Sql di richiesta al DB
+    const sql = 'INSERT INTO reviews (text, name, vote, movie_id) VALUES (?, ?, ?, ?)';
+
+    // Eseguiamo la query
+    connection.query(sql, [text, name, vote, id], (err, results) => {
+        if (err) return res.status(500).json({ error: 'Database query failed' });
+        res.status(201);
+        res.json({ message: 'Review added', id: results.insertId });
+    });
+}
+
+
+module.exports = { index, show, storeReview }

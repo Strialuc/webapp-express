@@ -14,4 +14,7 @@ router.get('/', moviesController.index);
 // rotta di show
 router.get('/:id', moviesController.show);
 
+// rotta di create recensione
+router.post('/:id/reviews', moviesController.storeReview);
+
 module.exports = router;
